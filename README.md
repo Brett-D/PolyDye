@@ -1,5 +1,37 @@
 # PolyDye Full Color 3D Printer Mod
 
+## Klipper port (this fork)
+
+This fork of cooljjj33's PolyDye adds a way to run the PolyDye boards under **Klipper** instead of Marlin, on an
+Ender 3 with a Sprite extruder. Apart from this section, everything outside [`Klipper-Port/`](Klipper-Port) is upstream's work,
+unchanged.
+Thanks to cooljjj33 and CMY Labs for the mod, its boards and its models.
+
+- **Install:** on the Klipper Pi, the add-on [Brett-D/polydye-klipper](https://github.com/Brett-D/polydye-klipper)
+  (one command). It makes the board a second Klipper MCU, adds a PolyDye page to Mainsail, and bundles the board
+  firmware and updates it over USB. The first flash needs a USB-serial adapter on the board's programming header; see
+  [`Klipper-Port/firmware/README.md`](Klipper-Port/firmware/README.md).
+- **Board firmware source, hardware notes, schematics and a cartridge mount for the Sprite:**
+  [`Klipper-Port/`](Klipper-Port). The firmware is an independent implementation for the same boards (ESP-IDF, C).
+  The cartridge driver starts from Sprite_tm's printercart_simple; no code from PolyDye's firmware or web UI is used.
+  Its Klipper link's protocol core is an independent rewrite by AI coding agents, checked against Klipper's source;
+  [`PROVENANCE.md`](Klipper-Port/firmware/components/klipperlink/PROVENANCE.md) says how, and the check's limits.
+- **Status:** printing on a Klipper Ender 3 since November 2026, with known issues (cartridge contact above all; see
+  the add-on's README). The firmware in this snapshot, with its rewritten Klipper link (2026-12-31), passes the host
+  and simulated-Klipper tests but **hasn't run on a printer yet**.
+- **Problems with the Klipper port** go to [polydye-klipper's issues](https://github.com/Brett-D/polydye-klipper/issues),
+  not upstream's.
+
+| Part | Licence |
+|---|---|
+| Upstream's files (everything outside `Klipper-Port/`) | As upstream states: the app source NCL-1.0, the Models CC BY-SA 4.0, the PolySlice plugin GPLv3 |
+| `Klipper-Port/`: board firmware, hardware files, mount, docs | NCL-1.0 (Brett-D), see [`Klipper-Port/NOTICE.md`](Klipper-Port/NOTICE.md) |
+| `Klipper-Port/`: the parts that import Klipper's or sigrok's code | GPLv3 |
+| `Klipper-Port/`: Sprite_tm's ported cartridge waveform code | Beer-ware |
+| The add-on, [polydye-klipper](https://github.com/Brett-D/polydye-klipper) | GPLv3 (the Klipper and Moonraker parts); NCL-1.0 (post-processor, page, docs) |
+
+---
+
 ![PolyDye Full Color 3D Printer Mod](https://www.level9000.co.za/images/PolyDyeHeading.jpg)
 
 The **PolyDye Full Color 3D Printer Mod** brings vibrant, full-color printing to Marlin-based printers by integrating inkjet printing technology directly into your 3D printer workflow. This modification applies ink layers between white filament layers to color your model.

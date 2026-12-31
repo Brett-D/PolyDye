@@ -1,0 +1,55 @@
+PolyDye capture check: lacheck\ffc4.csv
+  13 channels, 21644 rows, 39.995 ms, 50 MHz sampling
+  Bus word period 300.0 ns = 3.333 MHz (our clock: 3.333 MHz nominal, the board measures about 3.25)
+  Columns: 40 complete, 0 partial
+  Waveform: color_b, fire pulse 6 words (1.80 us at this clock), pattern mid, fire on
+    fits equally well: color_b pulse 6 mid fire off
+
+  channel    label             edges levels  pulses    words vs expected
+  0          S4                 1120 0/1     14.0      OK
+  1          S1                 1120 0/1     14.0      OK
+  2          D1                 2240 0/1     28.0      OK
+  3          S5                 1120 0/1     14.0      OK
+  4          CSYNC              1440 0/1     18.0      OK
+  6          S2                 1120 0/1     14.0      OK
+  7          unknown:pin8       1120 0/1     14.0      OK (as S2)
+  8                             7999 0/1     15.0      -
+  9          D2                 2240 0/1     28.0      OK
+  10         DCLK               4480 0/1     56.0      OK
+  11         D3                 2240 0/1     28.0      OK
+  12         unknown:pin13      2242 0/1     28.0      OK (as D3)
+  14         S3                 1120 0/1     14.0      OK
+
+  Packets: 14 packets, DCLK 4 pulse(s) of 2 word(s) per packet, CSYNC 1 pulse(s) per packet and 5 in the last (as expected)
+
+  Identification (every channel matched against every signal):
+    0          S4                 S4 (match 1.00)
+    1          S1                 S1 (match 1.00)
+    2          D1                 D1 (match 1.00)
+    3          S5                 S5 (match 1.00)
+    4          CSYNC              CSYNC (match 1.00)
+    6          S2                 S2 (match 1.00); also carries S2, already found on another channel
+    7          unknown:pin8       S2 (match 1.00)
+    9          D2                 D2 (match 1.00)
+    10         DCLK               DCLK (match 1.00)
+    11         D3                 D3 (match 1.00); also carries D3, already found on another channel
+    12         unknown:pin13      D3 (match 1.00)
+    14         S3                 S3 (match 1.00)
+
+  Channel map from this capture (save it and pass it with --map):
+    0: S4
+    1: S1
+    2: D1
+    3: S5
+    4: CSYNC
+    6: unknown:6    # also carries S2
+    7: S2    # was unknown:pin8
+    8: ignore
+    9: D2
+    10: DCLK
+    11: unknown:11    # also carries D3
+    12: D3    # was unknown:pin13
+    14: S3
+  Note: not on any channel: PWRA, PWRB (use --expect-all if every line is connected)
+
+Result: OK, the capture matches the firmware's waveform

@@ -1,0 +1,10 @@
+# PolyDye settings. Copy this file to the root of the SD card as config.txt and edit it.
+# Lines starting with # are comments. Wrap a value in "double quotes" to keep leading or trailing spaces.
+# Never commit your real config.txt (it is in .gitignore).
+
+# 2.4 GHz Wi-Fi network. Leave wifi_ssid out to keep Wi-Fi off.
+wifi_ssid = YourNetworkName
+wifi_password = YourPassword
+
+# Network name: the board answers at http://<hostname>.local
+hostname = polydye

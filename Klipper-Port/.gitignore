@@ -1,0 +1,29 @@
+# ESP-IDF build output
+build/
+managed_components/
+sdkconfig.old
+dependencies.lock
+firmware/sdkconfig
+
+# Real SD card settings contain Wi-Fi credentials; only config.example.txt is committed
+config.txt
+
+# Never commit flash dumps or stock PolyDye binaries (may contain Wi-Fi credentials / third-party code)
+*.bin
+!hardware/**/.keep
+hardware/backup/
+
+# KiCad local state
+*.kicad_prl
+*-backups/
+fp-info-cache
+
+# Editors / OS
+.vscode/
+.idea/
+__pycache__/
+Thumbs.db
+.DS_Store
+
+# Mount build: upstream PolyDye STL (no licence, never committed) and local renders of it
+hardware/mount/.cache/

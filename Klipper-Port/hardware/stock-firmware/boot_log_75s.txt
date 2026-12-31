@@ -1,0 +1,176 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3810,len:0x16f4
+load:0x403c9700,len:0xbf4
+load:0x403cc700,len:0x2cf0
+SHA-256 comparison failed:
+Calculated: db329805622f37f4b7474a3065f1b06f5558e4eeec80a088f30b8972ccdecdfd
+Expected: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+Attempting to boot anyway...
+entry 0x403c9904
+I (43) boot: ESP-IDF v5.0.6 2nd stage bootloader
+I (43) boot: compile time 12:54:53
+I (43) boot: Multicore bootloader
+I (45) boot: chip revision: v0.2
+I (49) boot.esp32s3: Boot SPI Speed : 80MHz
+I (54) boot.esp32s3: SPI Mode       : DIO
+I (58) boot.esp32s3: SPI Flash Size : 8MB
+I (63) boot: Enabling RNG early entropy source...
+I (69) boot: Partition Table:
+I (72) boot: ## Label            Usage          Type ST Offset   Length
+I (79) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (87) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (94) boot:  2 factory          factory app      00 00 00010000 00177000
+I (102) boot:  3 ota_0            OTA app          00 10 00190000 00177000
+I (109) boot:  4 ota_1            OTA app          00 11 00310000 00177000
+I (117) boot:  5 ota_data         OTA data         01 00 00490000 00002000
+I (125) boot:  6 coredump         Unknown data     01 03 00492000 00018800
+I (132) boot:  7 www              Unknown data     01 82 004ab000 00354000
+I (140) boot: End of partition table
+I (144) boot: Defaulting to factory image
+I (149) esp_image: segment 0: paddr=00010020 vaddr=3c0e0020 size=36624h (222756) map
+I (182) esp_image: segment 1: paddr=0004664c vaddr=3fc9b500 size=066cch ( 26316) load
+I (186) esp_image: segment 2: paddr=0004cd20 vaddr=40374000 size=032f8h ( 13048) load
+I (190) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=d40f0h (868592) map
+I (293) esp_image: segment 4: paddr=00124118 vaddr=403772f8 size=14144h ( 82244) load
+I (316) boot: Loaded app from partition at offset 0x10000
+I (316) boot: Disabling RNG early entropy source...
+I (328) cpu_start: Multicore app
+I (328) octal_psram: vendor id    : 0x0d (AP)
+I (328) octal_psram: dev id       : 0x02 (generation 3)
+I (331) octal_psram: density      : 0x03 (64 Mbit)
+I (337) octal_psram: good-die     : 0x01 (Pass)
+I (342) octal_psram: Latency      : 0x01 (Fixed)
+I (347) octal_psram: VCC          : 0x01 (3V)
+I (352) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (358) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (364) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (369) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (376) octal_psram: DriveStrength: 0x00 (1/1)
+I (381) MSPI Timing: PSRAM timing tuning index: 5
+I (386) esp_psram: Found 8MB PSRAM device
+I (391) esp_psram: Speed: 80MHz
+I (395) cpu_start: Pro cpu up.
+I (398) cpu_start: Starting app cpu, entry point is 0x40375750
+I (0) cpu_start: App cpu up.
+I (857) esp_psram: SPI SRAM memory test OK
+I (867) cpu_start: Pro cpu start user code
+I (867) cpu_start: cpu freq: 240000000 Hz
+I (867) cpu_start: Application information:
+I (870) cpu_start: Project name:     ESP32_Phantom
+I (875) cpu_start: App version:      1
+I (880) cpu_start: Compile time:     Feb  2 2025 12:54:38
+I (886) cpu_start: ELF file SHA256:  2008cf675ddd3495...
+I (892) cpu_start: ESP-IDF:          v5.0.6
+I (897) cpu_start: Min chip rev:     v0.0
+I (901) cpu_start: Max chip rev:     v0.99 
+I (906) cpu_start: Chip rev:         v0.2
+I (911) heap_init: Initializing. RAM available for dynamic allocation:
+I (918) heap_init: At 3FCA9758 len 0003FFB8 (255 KiB): DRAM
+I (924) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DRAM
+I (931) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (937) heap_init: At 600FE010 len 00001FD8 (7 KiB): RTCRAM
+I (944) esp_psram: Adding pool of 8180K of PSRAM memory to heap allocator
+I (952) spi_flash: detected chip: gd
+I (955) spi_flash: flash io: dio
+I (960) esp_core_dump_flash: Init core dump to flash
+I (965) esp_core_dump_flash: Found partition 'coredump' @ 492000 100352 bytes
+I (973) app_start: Starting scheduler on CPU0
+I (978) app_start: Starting scheduler on CPU1
+I (978) main_task: Started on CPU0
+I (988) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (998) main_task: Calling app_main()
+I (1028) gpio: GPIO[39]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1028) pp: pp rom version: e7ae62f
+I (1028) net80211: net80211 rom version: e7ae62f
+I (1038) wifi:wifi driver task: 3fcc36cc, prio:23, stack:6656, core=0
+I (1038) system_api: Base MAC address is not set
+I (1038) system_api: read default base MAC address from EFUSE
+I (1058) wifi:wifi firmware version: dbb7b72
+I (1058) wifi:wifi certification version: v7.0
+I (1058) wifi:config NVS flash: enabled
+I (1058) wifi:config nano formating: disabled
+I (1068) wifi:Init data frame dynamic rx buffer num: 32
+I (1068) wifi:Init static rx mgmt buffer num: 5
+I (1078) wifi:Init management short buffer num: 32
+I (1078) wifi:Init static tx buffer num: 16
+I (1088) wifi:Init tx cache buffer num: 32
+I (1088) wifi:Init static tx FG buffer num: 2
+I (1088) wifi:Init static rx buffer size: 1600
+I (1098) wifi:Init static rx buffer num: 10
+I (1098) wifi:Init dynamic rx buffer num: 32
+I (1108) wifi_init: rx ba win: 6
+I (1108) wifi_init: tcpip mbox: 32
+I (1108) wifi_init: udp mbox: 6
+I (1118) wifi_init: tcp mbox: 6
+I (1118) wifi_init: tcp tx win: 5760
+I (1118) wifi_init: tcp rx win: 5760
+I (1128) wifi_init: tcp mss: 1440
+I (1128) wifi_init: WiFi IRAM OP enabled
+I (1138) wifi_init: WiFi RX IRAM OP enabled
+I (1138) phy_init: phy_version 640,cd64a1a,Jan 24 2024,17:28:12
+I (1178) wifi:mode : sta (e4:b0:63:xx:xx:xx)
+I (1178) wifi:enable tsf
+I (3588) : retry to connect to the AP
+I (3588) : connect to the AP fail
+I (5998) : retry to connect to the AP
+I (5998) : connect to the AP fail
+I (8408) : retry to connect to the AP
+I (8408) : connect to the AP fail
+I (10818) : retry to connect to the AP
+I (10818) : connect to the AP fail
+I (13228) : retry to connect to the AP
+I (13228) : connect to the AP fail
+I (15638) : retry to connect to the AP
+I (15638) : connect to the AP fail
+I (18048) : retry to connect to the AP
+I (18048) : connect to the AP fail
+I (20448) : retry to connect to the AP
+I (20448) : connect to the AP fail
+I (22858) : retry to connect to the AP
+I (22858) : connect to the AP fail
+I (25268) : retry to connect to the AP
+I (25268) : connect to the AP fail
+I (27678) : retry to connect to the AP
+I (27678) : connect to the AP fail
+I (30088) : retry to connect to the AP
+I (30088) : connect to the AP fail
+I (32498) : retry to connect to the AP
+I (32498) : connect to the AP fail
+I (34908) : retry to connect to the AP
+I (34908) : connect to the AP fail
+I (37318) : retry to connect to the AP
+I (37318) : connect to the AP fail
+I (39718) : retry to connect to the AP
+I (39718) : connect to the AP fail
+I (42128) : retry to connect to the AP
+I (42128) : connect to the AP fail
+I (44538) : retry to connect to the AP
+I (44538) : connect to the AP fail
+I (46948) : retry to connect to the AP
+I (46948) : connect to the AP fail
+I (49358) : retry to connect to the AP
+I (49358) : connect to the AP fail
+I (51768) : retry to connect to the AP
+I (51768) : connect to the AP fail
+I (54178) : retry to connect to the AP
+I (54178) : connect to the AP fail
+I (56578) : retry to connect to the AP
+I (56578) : connect to the AP fail
+I (58988) : retry to connect to the AP
+I (58988) : connect to the AP fail
+I (61398) : retry to connect to the AP
+I (61398) : connect to the AP fail
+I (63808) : retry to connect to the AP
+I (63808) : connect to the AP fail
+I (66218) : retry to connect to the AP
+I (66218) : connect to the AP fail
+I (68628) : retry to connect to the AP
+I (68628) : connect to the AP fail
+I (71038) : retry to connect to the AP
+I (71038) : connect to the AP fail
+I (73448) : retry to connect to the AP
+I (73448) : connect to the AP fail

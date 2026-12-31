@@ -1,0 +1,43 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# ESP32-S3-WROOM-1-N8R8: 8 MB flash in DIO (as the stock firmware ran it), 8 MB octal PSRAM
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Firmware updates over the data port (main/fw_update.h): a new image must be confirmed by the host after its
+# first boot, otherwise the bootloader goes back to the previous one. Changing this needs the bootloader reflashed.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Console on UART0 (J1). Native USB (J7) is a TinyUSB device: Klipper link + data port, see below.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# J7 as a composite USB device with two serial ports (Klipper link, data port). The serial number defaults to the
+# chip MAC, so /dev/serial/by-id/ names are stable.
+CONFIG_TINYUSB_CDC_ENABLED=y
+CONFIG_TINYUSB_CDC_COUNT=2
+CONFIG_TINYUSB_CDC_RX_BUFSIZE=2048
+CONFIG_TINYUSB_CDC_TX_BUFSIZE=1024
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="PolyDye"
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="PolyDye ink controller"
+CONFIG_TINYUSB_DESC_CDC_STRING="PolyDye"
+
+# Never read Wi-Fi credentials from NVS (the stock firmware left some there). They come from the SD card.
+# CONFIG_ESP_WIFI_NVS_ENABLED is not set
+
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_FATFS_LFN_HEAP=y
+
+# Cartridge bus: columns are started from ISRs, which must keep running while flash is being written.
+CONFIG_GDMA_CTRL_FUNC_IN_IRAM=y
+CONFIG_GPTIMER_ISR_IRAM_SAFE=y
+CONFIG_GPTIMER_CTRL_FUNC_IN_IRAM=y

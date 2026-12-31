@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "PolyDye")(type "KiCad")(uri "${KIPRJMOD}/PolyDye.kicad_sym")(options "")(descr "PolyDye RE symbols"))
+)

@@ -1,0 +1,10 @@
+# Fails if the committed reference module differs from what la_ref prints now.
+execute_process(COMMAND ${LA_REF} reference OUTPUT_VARIABLE fresh RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "la_ref reference failed (${rc})")
+endif()
+file(READ ${REFERENCE} committed)
+string(REPLACE "\r\n" "\n" committed "${committed}")
+if(NOT fresh STREQUAL committed)
+    message(FATAL_ERROR "${REFERENCE} is out of date: regenerate it with\n  la_ref reference > ${REFERENCE}")
+endif()
