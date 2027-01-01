@@ -39,7 +39,6 @@ Brett measured his printer on 2026-11-15 for the **right side, motor holes** set
 | **M23**: the kit's FFC | 60 mm, contacts on opposite sides | `FFC_KIT_L` |
 
 **Not measured yet:**
-- **Pogo-pin length:** check it with `fit_holder_ring` and the shims once a cartridge arrives.
 - **Heatsink fins' front edge (H):** still a photo estimate; the pads in front of it are trimmed to stay clear.
 - **F:** the face's position, taken from the Zero-Y bracket's geometry (probe axis 9 mm out).
 - **The printed case:** its thickness and J5 position, and the main board's thickness.
@@ -101,9 +100,9 @@ Home, then move to the wipe position: `G1 X245 F3000` (any Z). Every gantry meas
 
 ## 5. Interface board
 
-Its size is set by upstream's Cartridge Holder, which the board was made for: the slot in its contact-end wall is 1.72 mm wide, for a 1.6 mm board. Our holder's channel matches.
+Its size is set by upstream's Cartridge Holder, which the board was made for: the slot in its contact-end wall is 1.72 mm wide, for a 1.6 mm board.
 
-The one thing still open is the pogo pins' length. Check it with the `fit_holder_ring` coupon and the preload shims, or measure it like this:
+The pogo pins' length isn't needed with upstream's holder, which sets where the board sits. The model only uses it (`POGO_GAP`) to place the board, where the FFC starts. If you want to check it, measure it like this:
 
 ![Pogo pin](../images/measure_iface_pin.png)
 
@@ -132,7 +131,7 @@ The daughter board lies flat over the Sprite's motor, turned 45°, in the `daugh
 ![Daughter board: W and H](../images/measure_daughter.jpg)
 
 **M23:** the kit's flat cable. It is 60 mm long, with its contacts on opposite sides at the two ends.
-- **Fit:** the route to J1 over the motor needs 36 mm (41 mm with the holder at the bottom of its slots). The rest arches over the deck.
+- **Fit:** the route to J1 over the motor needs 37 mm (42 mm with the holder at the bottom of its slots). The rest arches over the deck.
 - **Replacement:** if one is ever needed, it must be the same kind: 16-way, 0.5 mm pitch, contacts on opposite sides.
 
 ![FFC: length and contact sides](../images/measure_ffc.png)
@@ -150,6 +149,5 @@ Most results go straight into their constant. These need converting:
 | M15 | `CARRIAGE_Y` | `BLT_Y` + M15 | 25 |
 | T1 thread | 3rd value in `TENS_SCREW` (hole size) | thread + 0.6 | 4.6 (fits M3 or M4) |
 | Pin height above the board, free (P) | `POGO_GAP` | P − about 1 (the preload) | not measured; 2.5 assumed |
-| Pin centres above the board's bottom edge (h1, h2) | `POGO_Z` (the holder's frame: board bottom at `BOARD_Z0` = 14.2) | h + 14.2 | not measured; 18.0 and 31.5 assumed |
 | J5 from the case's left edge and up from its bottom edge, case standing as in the cradle | `CASE_J5` (upstream's STL frame: left edge at `CASE_X[0]` = −24.24, bottom edge at `CASE_Y[0]` = −32.06) | (from left − 24.24, up − 32.06) | not measured; (−12.2, 22.4) assumed |
 | Main board's thickness | `MB_PCB_T` | as measured; the case screws must still use each insert's whole thread (the build checks it) | not measured; 1.6 assumed |

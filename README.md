@@ -16,6 +16,9 @@ Thanks to cooljjj33 and CMY Labs for the mod, its boards and its models.
   The cartridge driver starts from Sprite_tm's printercart_simple; no code from PolyDye's firmware or web UI is used.
   Its Klipper link's protocol core is an independent rewrite by AI coding agents, checked against Klipper's source;
   [`PROVENANCE.md`](Klipper-Port/firmware/components/klipperlink/PROVENANCE.md) says how, and the check's limits.
+- **Cartridge holder:** the mount carries upstream's first-version
+  [`STL/Hotend/Cartridge Holder.stl`](STL/Hotend/Cartridge%20Holder.stl) from this repository, which it needs, and the
+  main board goes in upstream's [`STL/MB_Case/`](STL/MB_Case). A holder of our own didn't work and was removed.
 - **Status:** printing on a Klipper Ender 3 since November 2026, with known issues (cartridge contact above all; see
   the add-on's README). The firmware in this snapshot, with its rewritten Klipper link (2026-12-31), passes the host
   and simulated-Klipper tests but **hasn't run on a printer yet**.

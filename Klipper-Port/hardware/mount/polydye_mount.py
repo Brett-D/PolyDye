@@ -4,20 +4,19 @@
 
 Builds the printable parts for the cartridge on the Sprite's right side, on the motor's four side holes with the
 BLTouch left on its Zero-Y bracket and ink passes along Y, with the daughter board's tray over the motor, and for
-the right end of the X gantry (a cradle for upstream's main-board case and a cartridge wiper). It checks everything
-for collisions and fit, then writes print-oriented STLs and preview renders to images/. The STLs to print (TO_TEST)
-go to ToTest/; stl/ keeps the wiper arm for upstream's holder, the fallback. The exit code is 1 if any check fails.
+the right end of the X gantry (a cradle for upstream's main-board case and a cartridge wiper). The cartridge holder
+is upstream's `STL/Hotend/Cartridge Holder.stl` (first version), which bolts to our carrier. It checks everything for
+collisions and fit, then writes print-oriented STLs and preview renders to images/. The STLs to print (TO_TEST) go
+to ToTest/; stl/ keeps the wiper arm designed for upstream's holder. The exit code is 1 if any check fails.
 
-    python polydye_mount.py                    # build and check
-    python polydye_mount.py --fetch-upstream   # also download upstream's Cartridge Holder and MB_Base (gitignored)
-                                               # and check against them
+    python polydye_mount.py                    # build and check; downloads upstream's Cartridge Holder and MB_Base
+                                               # into .cache/ (gitignored) the first time
 
 Frames
     P  printer frame: origin at the hotend nozzle tip, X right, Y toward the back of the printer, Z up.
     U  the frame of upstream cooljjj33/PolyDye `STL/Hotend/Cartridge Holder.stl`; the cartridge's long side (its
-       nozzle columns) runs along U's X. Our holder is modelled in the same frame, with the same bolt holes and the
-       same cartridge height, so either holder bolts to the carrier. The layout places frame U into frame P with a
-       rotation about Z and a translation (build_layout).
+       nozzle columns) runs along U's X. The layout places frame U into frame P with a rotation about Z and a
+       translation (build_layout).
 
 Values marked MEASURE are estimates from photos and published data. Measure them, edit, and rebuild.
 """
@@ -88,7 +87,6 @@ RIM_W, RIM_DROP = 32.1, 35.95          # rim underside to nozzle plate
 RIM_OVER = (0.3, 1.5)                  # rim overhang past the contact end / the far end
 NOZZLE_FROM_END = 8.0                  # nozzle-array centre from the contact face (estimate; calibration finds it)
 N_Z = RIM_REST_Z - RIM_DROP            # nozzle plate height in frame U (0.35)
-POGO_Z = (18.0, 31.5)                  # pogo pins on the interface board, frame U (board bottom at 14.2)
 
 # ==============================================================================================================
 # Our parts
@@ -100,25 +98,19 @@ SLOT_TRAVEL = (-6.0, 9.0)    # holder height adjustment around nominal
 INT_WEB, NUT_W, NUT_T, INT_SKIN = 2.4, 5.8, 2.7, 0.9   # plate layers, front to back (M3 nut tunnel)
 T_INT = INT_WEB + NUT_T + INT_SKIN
 INT_Z = (5.5, 48.0)          # its lowest point above the nozzle tip; the fit coupon's top
-# Holder (frame U)
-WALL_T = 3.2
-Z_BOT = N_Z + 1.0            # flat bottom, 1 mm above the cartridge nozzle plate
+# The carrier's holder plate, its place on the toolhead and the daughter board's tray were laid out around a holder
+# of ours (frame U), which was tried and dropped: the cartridge snagged on the pogo pins as it slid in. Those parts
+# are proven on Brett's printer with upstream's holder, so the values that fix their geometry stay: X_C is where that
+# holder put the cartridge's contact face, and the plate spans END_OUT_X..STOP_X.
 PCB_T = 1.6                  # MEASURE (M11) interface board thickness
-POGO_GAP = 2.5               # board pogo face to cartridge contact face; set to pin length minus ~1 mm preload
-SHIM_ROOM = 1.2              # room behind the board for a printed preload shim
-X_C = -10.5                  # cartridge contact face; keeps the contact wall clear of the left bolt's head and driver
+POGO_GAP = 2.5               # board pogo face to cartridge contact face (pin length minus ~1 mm preload; assumed)
+X_C = -10.5
 STOP_X = X_C + CART_LEN
-X_BB = X_C - POGO_GAP - PCB_T  # board back face
+X_BB = X_C - POGO_GAP - PCB_T  # board back face, with the contact face at X_C
 END_OUT_X = X_BB - 3.0
-LEDGE_X0 = X_BB + PCB_T + SHIM_ROOM
 BOARD_W, BOARD_Z0, BOARD_H = 24.0, 14.2, 47.0
 FPC_CONN_T = 3.0             # FPC connector at the top of the board, on the pin face (photos/interface_front.jpg)
 FPC_ROOM = 6.0               # room above the board's top edge for the FPC to leave the connector
-POGO_WIN_W = 20.0
-END_TOP_Z = 47.3
-STOP_TOP_Z = 35.0
-TONGUE_X, TONGUE_T, TONGUE_ROOT_Z, TONGUE_FREE_Z, LIP = (7.0, 19.0), 2.0, 18.0, 20.0, 1.6
-FRONT_OUT_Y = CAV_Y[0] - WALL_T
 
 # Daughter board (M22: 30 x 38 measured; connector positions from photos/daughter_front.jpg at that scale). Board
 # frame: u from the tab end toward J1, v from the header edge, n out of the component face (PCB at n -DB_T..0).
@@ -322,49 +314,9 @@ def to_bed(m):
 
 
 # ------------------------------------------------------------------------------------------------------------
-# Cartridge holder (our design, frame U)
+# Cartridge and interface board in the holder (frame U)
 # ------------------------------------------------------------------------------------------------------------
-def tongue(front):
-    """Snap tongue: a free beam from Z 20 up, with a lip that hooks over the cartridge rim."""
-    s = -1 if front else 1
-    y_in = CY + s * (RIM_W / 2 + 0.3)
-    y_out = y_in + s * TONGUE_T
-    top = N_Z + CART_H + 0.15
-    beam = box(*TONGUE_X, min(y_in, y_out), max(y_in, y_out), TONGUE_ROOT_Z, top + 2.0)
-    y_root = y_in + s * 0.5   # overlap into the beam so the lip fuses with it
-    lip = prism_x(cs([(y_root, top), (y_in - s * LIP, top), (y_in - s * LIP, top + 0.4), (y_root, top + 2.0)]),
-                  *TONGUE_X)
-    return beam + lip
-
-
-def holder_body(with_tongues=True):
-    x1 = STOP_X + 3.0
-    parts = [
-        box(END_OUT_X, x1, FRONT_OUT_Y, CAV_Y[0], Z_BOT, RIM_REST_Z),        # front wall
-        box(END_OUT_X, x1, CAV_Y[1], BACK_Y, Z_BOT, RIM_REST_Z),             # back wall, bolts to the carrier
-        box(END_OUT_X, X_C - 0.3, FRONT_OUT_Y, BACK_Y, Z_BOT, END_TOP_Z),    # contact end, carries the board
-        box(STOP_X, x1, FRONT_OUT_Y, BACK_Y, Z_BOT, STOP_TOP_Z),             # datum stop at the far end
-    ]
-    body = union(parts)
-
-    cuts = []
-    for x, z in (UP_H1, UP_H2):
-        cuts.append(cyl_y(M3, CAV_Y[1] - 1, BACK_Y + 1, x, z))
-        cuts.append(cyl_y(6.0, CAV_Y[1] - 1, CAV_Y[1] + 3.2, x, z))            # socket head sinks into the back wall
-        cuts.append(cyl_y(7.0, FRONT_OUT_Y - 1, CAV_Y[0] + 1, x, z))          # driver access through the front wall
-    for y0, y1 in ((FRONT_OUT_Y - 1, CAV_Y[0] + 0.01), (CAV_Y[1] - 0.01, BACK_Y + 1)):
-        cuts.append(box(TONGUE_X[0] - 0.8, TONGUE_X[1] + 0.8, y0, y1, TONGUE_FREE_Z, RIM_REST_Z + 1))
-    # Interface board: slides down a channel at the contact end with its pogo pins facing the cartridge.
-    cuts.append(box(X_BB, LEDGE_X0, CY - BOARD_W / 2 - 0.25, CY + BOARD_W / 2 + 0.25, BOARD_Z0, END_TOP_Z + 1))
-    cuts.append(box(LEDGE_X0 - 0.01, X_C, CY - POGO_WIN_W / 2, CY + POGO_WIN_W / 2, BOARD_Z0 + 1.0, END_TOP_Z + 1))
-    cuts.append(box(LEDGE_X0, X_C, CY - RIM_W / 2 - 0.5, CY + RIM_W / 2 + 0.5, RIM_REST_Z - 0.5, END_TOP_Z + 1))
-    body = body - union(cuts)
-    if with_tongues:
-        body = body + tongue(True) + tongue(False)
-    return body
-
-
-def cartridge_u(x_c=X_C):
+def cartridge_u(x_c=UP_X_C):
     """Simplified HP 63-family cartridge seated in the holder (frame U), contact face at x_c."""
     return union([
         box(x_c, x_c + CART_LEN, CY - CART_W / 2, CY + CART_W / 2, N_Z + SNOUT_H, N_Z + RIM_DROP),
@@ -374,34 +326,36 @@ def cartridge_u(x_c=X_C):
     ])
 
 
-def nozzle_u(x_c=X_C):
+def nozzle_u(x_c=UP_X_C):
     return np.array([x_c + NOZZLE_FROM_END, CY, N_Z])
 
 
-def board_u():
-    return box(X_BB, X_BB + PCB_T, CY - BOARD_W / 2, CY + BOARD_W / 2, BOARD_Z0, BOARD_Z0 + BOARD_H)
+def board_x(x_c=UP_X_C):
+    """Interface board's back face: POGO_GAP + PCB_T behind the cartridge's contact face (in upstream's holder the
+    board's place in its slot isn't modelled; this assumes the same pin gap)."""
+    return x_c - POGO_GAP - PCB_T
 
 
-def board_travel_u():
+def board_u(x_c=UP_X_C):
+    x = board_x(x_c)
+    return box(x, x + PCB_T, CY - BOARD_W / 2, CY + BOARD_W / 2, BOARD_Z0, BOARD_Z0 + BOARD_H)
+
+
+def board_travel_u(x_c=UP_X_C):
     """Room the interface board needs as the holder slides its slot travel: board, FPC connector and cable room."""
-    return box(X_BB, X_BB + PCB_T + FPC_CONN_T, CY - BOARD_W / 2, CY + BOARD_W / 2, BOARD_Z0 + SLOT_TRAVEL[0],
+    x = board_x(x_c)
+    return box(x, x + PCB_T + FPC_CONN_T, CY - BOARD_W / 2, CY + BOARD_W / 2, BOARD_Z0 + SLOT_TRAVEL[0],
                BOARD_Z0 + BOARD_H + SLOT_TRAVEL[1] + FPC_ROOM)
 
 
 # ------------------------------------------------------------------------------------------------------------
 # Fit-test coupons and small parts
 # ------------------------------------------------------------------------------------------------------------
-def pogo_shims():
-    return union([box(0, BOARD_W - 0.6, 0, 19.0, 0, 0.5), box(BOARD_W + 4, 2 * BOARD_W + 3.4, 0, 19.0, 0, 1.0)])
-
-
 def height_gauges():
-    """Slip under the holder (not the cartridge) with the hotend nozzle touching the bed: thick = our holder,
-    thin (with a notch) = upstream's. Each puts the cartridge nozzle plate at NOZZLE_PLATE_Z."""
-    ours = NOZZLE_PLATE_Z - N_Z + Z_BOT
+    """Slip under upstream's holder (not the cartridge) with the hotend nozzle touching the bed: it puts the
+    cartridge nozzle plate at NOZZLE_PLATE_Z. Its notch told it apart from a thicker gauge for the dropped holder."""
     upstream = NOZZLE_PLATE_Z - N_Z
-    thin = box(0, 40, 26, 46, 0, upstream) - box(-1, 6, 42, 47, -1, 2)
-    return union([box(0, 40, 0, 20, 0, ours), thin])
+    return box(0, 40, 26, 46, 0, upstream) - box(-1, 6, 42, 47, -1, 2)
 
 
 def coupon_interface():
@@ -413,16 +367,6 @@ def coupon_interface():
     keep = [box(x - 7.0, x + 7.0, BACK_Y - 1, BACK_Y + T_INT, INT_Z[0] - dz, INT_Z[1] - dz) for x, _ in (UP_H1, UP_H2)]
     keep.append(box(x0, x1, BACK_Y - 1, BACK_Y + T_INT, INT_Z[1] - 6.0 - dz, INT_Z[1] - dz))
     return (plate - union(cuts)) ^ union(keep)
-
-
-def coupon_holder_ring():
-    """Top 8 mm of our holder. Bars outside the side walls bridge the snap-tongue windows, so it prints as one piece."""
-    z0 = RIM_REST_Z - 8.0
-    ring = holder_body(with_tongues=False) ^ box(-100, 100, -100, 100, z0, RIM_REST_Z)
-    lo, hi = bounds(ring ^ box(TONGUE_X[0] - 3.0, TONGUE_X[0] - 1.0, -100, 100, z0, RIM_REST_Z))   # walls by the window
-    bars = [box(TONGUE_X[0] - 3.0, TONGUE_X[1] + 3.0, y0, y1, z0, z0 + 2.0)
-            for y0, y1 in ((lo[1] - 1.5, lo[1] + 0.5), (hi[1] - 0.5, hi[1] + 1.5))]
-    return union([ring] + bars)
 
 
 # ------------------------------------------------------------------------------------------------------------
@@ -549,19 +493,22 @@ def motor_layout_t():
     return np.array([X_HOLD_M - END_OUT_X, MOTOR_REAR_Y - T_INT - BACK_Y, NOZZLE_PLATE_Z - N_Z])
 
 
-def ffc_riser():
-    """Where the FFC leaves the interface board's connector, at the board's top edge."""
-    return motor_layout_t() + [X_BB + PCB_T + FPC_CONN_T / 2, CY, BOARD_Z0 + BOARD_H]
+def ffc_riser(x_c=UP_X_C):
+    """Where the FFC leaves the interface board's connector, at the board's top edge, with the cartridge's contact
+    face at x_c."""
+    return motor_layout_t() + [board_x(x_c) + PCB_T + FPC_CONN_T / 2, CY, BOARD_Z0 + BOARD_H]
 
 
 def daughter_pose():
     """The daughter board's frame in P: origin at the tab end of its header edge, on the component face; unit vectors
     along u (toward J1), v (across, toward the JST edge) and n (up, out of the component face). The board lies flat
-    on its tray, turned DB_ROT about Z, J1 aimed at the interface board's connector FFC_RUN away."""
+    on its tray, turned DB_ROT about Z, J1 aimed at the interface board's connector FFC_RUN away. The tray was laid
+    out with the contact face at X_C (see there); upstream's holder puts the connector UP_X_C - X_C further along,
+    which the FFC's slack takes up."""
     a = np.radians(DB_ROT)
     eu, ev, en = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0]), np.array([0, 0, 1.0])
     z = MOTOR_DECK_Z[1] + BRK_T + DB_TAILS + 0.3 + DB_T                 # tray on the deck, board on the tray's pad
-    o = ffc_riser()[:2] - (FFC_RUN + DB_H) * eu[:2] - sum(DB_J1[:2]) / 2 * ev[:2]
+    o = ffc_riser(X_C)[:2] - (FFC_RUN + DB_H) * eu[:2] - sum(DB_J1[:2]) / 2 * ev[:2]
     return np.array([o[0], o[1], z]), eu, ev, en
 
 
@@ -605,11 +552,11 @@ def screw_heads():
     return union([cyl_z(SCREW_HEAD[0], z, z + SCREW_HEAD[1], x, y) for x, y in bracket_screws()])
 
 
-def ffc_curve(dz, rise, n=36):
+def ffc_curve(dz, rise, n=36, x_c=UP_X_C):
     """Centre line of the FFC, points and tangents, from the interface board's connector (holder dz up its slots) to
     the end of its straight lead into J1, with the arch's top `rise` above J1 (a quartic Bezier)."""
     eu = daughter_pose()[1]
-    a = ffc_riser() + [0, 0, dz]
+    a = ffc_riser(x_c) + [0, 0, dz]
     e = board_point(DB_H, sum(DB_J1[:2]) / 2, 1.25) + FFC_LEAD * eu
     up, into, (mx, my) = FFC_ARCH
     m = (a + e) / 2 + [mx, my, 0]
@@ -879,15 +826,16 @@ def mb_cradle():
     return body - union(cuts)
 
 
-def snout_at_xmax(lay, x_c=X_C):
+def snout_at_xmax(lay, x_c=UP_X_C):
     t = lay["t"]
     return x_c + t[0], x_c + SNOUT_LEN + t[0], CY - SNOUT_W / 2 + t[1], CY + SNOUT_W / 2 + t[1]
 
 
-def wipe_zone(lay, x_c=X_C):
+def wipe_zone(lay, x_c=UP_X_C):
     """Cup pocket (x0, x1, y0, y1) at the wipe position: from just left of the nozzle columns to past the snout's far end. The
     nozzles only reach it once the toolhead is beyond the bed; the snout's far end gets there a little earlier.
-    x_c is where the holder puts the cartridge (ours X_C, upstream's UP_X_C), so each holder needs its own arm."""
+    x_c is where the holder puts the cartridge, so each holder needs its own arm: wiper_arm was laid out for the
+    dropped holder of ours (X_C), wiper_arm_upstream_holder for upstream's (UP_X_C)."""
     noz = place_point(lay, nozzle_u(x_c))
     sx0, sx1, sy0, sy1 = snout_at_xmax(lay, x_c)
     return noz[0] - NOZZLE_ARRAY_L / 2 - SPONGE_MARGIN, sx1 + 1.5, sy0, sy1
@@ -924,7 +872,7 @@ def coupon_gantry_clamp(clamp):
 
 
 # ------------------------------------------------------------------------------------------------------------
-# Upstream holder (optional, never committed)
+# Upstream files (downloaded into .cache/, never committed)
 # ------------------------------------------------------------------------------------------------------------
 def upstream_cache(name="upstream_cartridge_holder.stl"):
     return os.path.join(HERE, ".cache", name)
@@ -943,7 +891,13 @@ def fetch_upstream():
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         url = f"https://raw.githubusercontent.com/cooljjj33/PolyDye/{UP_COMMIT}/{path.replace(' ', '%20')}"
         print(f"downloading {url}")
-        urllib.request.urlretrieve(url, dst)
+        try:
+            urllib.request.urlretrieve(url, dst)
+        except OSError as e:
+            if os.path.exists(dst):
+                os.remove(dst)
+            raise SystemExit(f"couldn't download {url} ({e}); the checks need upstream's {path}. Put it in "
+                             f"{os.path.relpath(dst)} by hand (it's also in Brett-D/PolyDye) or try again online.")
         if os.path.getsize(dst) != size:
             os.remove(dst)
             raise SystemExit(f"unexpected size for {url}")
@@ -959,11 +913,11 @@ def load_stl(path):
 # ------------------------------------------------------------------------------------------------------------
 # Output
 # ------------------------------------------------------------------------------------------------------------
-# Everything to print goes to ToTest/. stl/ keeps only the wiper arm for upstream's holder, the fallback holder.
+# Everything to print goes to ToTest/. stl/ keeps the wiper arm designed for upstream's holder.
 TO_TEST = {
-    "fit_motor_side.stl", "fit_gantry_clamp.stl", "fit_holder_interface.stl", "fit_holder_ring.stl",
-    "side_carrier_motor_ypass.stl", "polydye_holder.stl", "height_gauges.stl",
-    "pogo_shims.stl", "gantry_clamp.stl", "mb_cradle.stl", "wiper_arm.stl", "daughter_bracket.stl",
+    "fit_motor_side.stl", "fit_gantry_clamp.stl", "fit_holder_interface.stl",
+    "side_carrier_motor_ypass.stl", "height_gauges.stl",
+    "gantry_clamp.stl", "mb_cradle.stl", "wiper_arm.stl", "daughter_bracket.stl",
 }
 
 
@@ -1044,64 +998,37 @@ def inkable(off):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--fetch-upstream", action="store_true", help="download upstream's Cartridge Holder for the checks")
+    ap.add_argument("--fetch-upstream", action="store_true", help=argparse.SUPPRESS)   # old option; now automatic
     ap.add_argument("--no-render", action="store_true", help="skip the preview images")
     args = ap.parse_args(argv)
-    if args.fetch_upstream:
-        fetch_upstream()
-    up_u = load_stl(upstream_cache()) if os.path.exists(upstream_cache()) else None
-    mb_base = upstream_cache("upstream_mb_base.stl")
-    base_u = load_stl(mb_base) if os.path.exists(mb_base) else None
-    hold_u, cart_u, board = holder_body(), cartridge_u(), board_u()
+    fetch_upstream()                          # upstream's Cartridge Holder and MB_Base, once, into .cache/
+    up_u = load_stl(upstream_cache())
+    base_u = load_stl(upstream_cache("upstream_mb_base.stl"))
+    cart_u, board = cartridge_u(UP_X_C), board_u(UP_X_C)
     lay = build_layout()
     ck = Checks()
 
-    print("Holder")
-    lo, hi = bounds(hold_u)
-    ck("polydye_holder is one solid", len(hold_u.decompose()) == 1,
-       f"{(hi - lo).round(1)} mm, {hold_u.volume() / 1000:.1f} cm3 (~{hold_u.volume() / 1000 * PETG * 0.6:.0f} g printed)")
-    ck("cartridge fits our holder", overlap(cart_u, hold_u) < 0.5, f"{overlap(cart_u, hold_u):.2f} mm3")
-    ck("interface board fits its channel", overlap(board, hold_u) < 0.5, f"{overlap(board, hold_u):.2f} mm3")
-    ledge = X_C - 0.3 - LEDGE_X0
-    ck("ledges keep the board out of the cartridge pocket", ledge >= 0.8 and POGO_WIN_W < BOARD_W - 2.0,
-       f"{ledge:.2f} mm thick, {(BOARD_W - POGO_WIN_W) / 2:.1f} mm overlap each side")
+    print("Upstream Cartridge Holder (.cache, not committed)")
+    lo, hi = bounds(up_u)
+    ck("upstream STL is the expected part", np.allclose(hi - lo, [55.03, 40.57, 43.92], atol=0.05),
+       f"{(hi - lo).round(2)}")
     for name, (x, z) in (("left", UP_H1), ("right", UP_H2)):
-        v = overlap(hold_u, cyl_y(6.0, FRONT_OUT_Y - 1, CAV_Y[1], x, z))
-        ck(f"socket head and hex key reach the {name} holder bolt from the front", v < 0.5, f"{v:.2f} mm3 in the way")
-    ck("pogo window covers the pins", BOARD_Z0 + 1.0 <= POGO_Z[0] and POGO_Z[1] <= END_TOP_Z,
-       f"window Z {BOARD_Z0 + 1:.1f}..{END_TOP_Z:.1f}, pins {POGO_Z[0]}..{POGO_Z[1]}, "
-       f"board to cartridge {X_C - X_BB - PCB_T:.2f} mm")
-    lip_over = LIP - 0.3
-    strain = 1.5 * TONGUE_T * lip_over / (N_Z + CART_H + 2.15 - TONGUE_FREE_Z) ** 2
-    ck("snap tongues hook the rim, beam strain < 1.5 %", lip_over >= 1.0 and strain < 0.015,
-       f"lip over rim {lip_over:.1f} mm, strain {strain * 100:.2f} %")
-    dz = NOZZLE_PLATE_Z - N_Z
-    ck("cartridge nozzle plate 1.0-1.5 mm above the hotend nozzle tip", 1.0 <= nozzle_u()[2] + dz <= 1.5,
-       f"{nozzle_u()[2] + dz:.2f} mm")
-    ck("holder underside above the cartridge nozzle plate", Z_BOT > N_Z, f"{Z_BOT - N_Z:.2f} mm above it")
+        empty = overlap(up_u, cyl_y(2.4, BACK_Y - 9, BACK_Y + 1, x, z))
+        solid = overlap(up_u, cyl_y(2.4, BACK_Y - 9, BACK_Y + 1, x + 4.0, z))
+        ck(f"upstream {name} bolt hole at X {x}, Z {z}", empty < 0.5 < solid, f"{empty:.1f} / {solid:.1f} mm3")
+    tabs = box(5.4, 22.7, -45, -36, 17, 45) + box(5.4, 22.7, -13, -5, 17, 45) + box(-10.5, -7.0, -42, -7, 40.5, 44)
+    rest = overlap(up_u - tabs, cart_u)
+    ck("cartridge model sits in upstream's holder (apart from its spring tabs and top lips)", rest < 5.0,
+       f"{rest:.1f} mm3 elsewhere, {overlap(up_u ^ tabs, cart_u):.0f} mm3 in the tabs")
+    print(f"  ..  upstream: {(hi - lo).round(1)} mm, {up_u.volume() / 1000:.1f} cm3, "
+          f"underside {lo[2] - N_Z:+.2f} mm from the nozzle plate")
     err = (-min(SLOT_TRAVEL[1], INT_Z[0] - 0.5), -SLOT_TRAVEL[0])
     print(f"  ..  holder height adjusts {SLOT_TRAVEL[0]:+.0f}/{SLOT_TRAVEL[1]:+.0f} mm on its slots, which absorbs "
           f"a height error of {err[0]:+.1f}..{err[1]:+.1f} mm in the carrier's anchor (M14)")
 
-    if up_u is not None:
-        print("Upstream Cartridge Holder (.cache, not committed)")
-        lo, hi = bounds(up_u)
-        ck("upstream STL is the expected part", np.allclose(hi - lo, [55.03, 40.57, 43.92], atol=0.05),
-           f"{(hi - lo).round(2)}")
-        for name, (x, z) in (("left", UP_H1), ("right", UP_H2)):
-            empty = overlap(up_u, cyl_y(2.4, BACK_Y - 9, BACK_Y + 1, x, z))
-            solid = overlap(up_u, cyl_y(2.4, BACK_Y - 9, BACK_Y + 1, x + 4.0, z))
-            ck(f"upstream {name} bolt hole at X {x}, Z {z}", empty < 0.5 < solid, f"{empty:.1f} / {solid:.1f} mm3")
-        tabs = box(5.4, 22.7, -45, -36, 17, 45) + box(5.4, 22.7, -13, -5, 17, 45) + box(-10.5, -7.0, -42, -7, 40.5, 44)
-        rest = overlap(up_u - tabs, cartridge_u(UP_X_C))
-        ck("cartridge model sits in upstream's holder (apart from its spring tabs and top lips)", rest < 5.0,
-           f"{rest:.1f} mm3 elsewhere, {overlap(up_u ^ tabs, cartridge_u(UP_X_C)):.0f} mm3 in the tabs")
-        print(f"  ..  upstream: {(hi - lo).round(1)} mm, {up_u.volume() / 1000:.1f} cm3, "
-              f"underside {lo[2] - N_Z:+.2f} mm from the nozzle plate; our cartridge sits {X_C - UP_X_C:+.1f} mm in X")
-
     print(f"Carrier and holder: {lay['title']}")
     car, env = lay["carrier"], lay["env"]
-    hold, cart, noz = place(lay, hold_u), place(lay, cart_u), place_point(lay, nozzle_u())
+    hold, cart, noz = place(lay, up_u), place(lay, cart_u), place_point(lay, nozzle_u(UP_X_C))
     lo, hi = bounds(car)
     ck(f"{lay['stl'][:-4]} is one solid", len(car.decompose()) == 1,
        f"{(hi - lo).round(1)} mm, {car.volume() / 1000:.1f} cm3 (~{car.volume() / 1000 * PETG * 0.6:.0f} g printed)")
@@ -1109,23 +1036,17 @@ def main(argv=None):
         ck(f"carrier clear of {n}", overlap(car, e) < 0.5, f"{overlap(car, e):.1f} mm3")
     hit = {n: overlap(hold + cart, e) for n, e in env.items()}
     worst = max(hit, key=hit.get)
-    ck("holder + cartridge clear of the toolhead", hit[worst] < 0.5, f"worst: {worst} {hit[worst]:.1f} mm3")
+    ck("upstream's holder + cartridge clear of the toolhead", hit[worst] < 0.5, f"worst: {worst} {hit[worst]:.1f} mm3")
     ck("holder clear of the carrier (face contact only)", overlap(hold, car) < 0.5, f"{overlap(hold, car):.2f} mm3")
     travel = np.arange(SLOT_TRAVEL[0], SLOT_TRAVEL[1] + 0.01, 1.5)
     v = max(overlap(hold.translate([0, 0, s]), car) for s in travel)
     ck(f"holder slides its {SLOT_TRAVEL[0]:+.0f}/{SLOT_TRAVEL[1]:+.0f} mm slot travel clear of the carrier",
        v < 0.5, f"{v:.1f} mm3")
-    v = overlap(place(lay, board_travel_u()), car)
+    v = overlap(place(lay, board_travel_u(UP_X_C)), car)
     ck("interface board, FPC connector and cable room clear the carrier over that travel", v < 0.5,
        f"{v:.1f} mm3, {car.min_gap(place(lay, board), 10.0):.1f} mm from the board at nominal")
-    if up_u is not None:
-        up = place(lay, up_u)
-        v = overlap(up, car) + sum(overlap(up, e) for e in env.values())
-        ck("upstream's holder fits this carrier too", v < 0.5, f"{v:.2f} mm3")
-        v = max(overlap(up.translate([0, 0, s]), car) for s in travel)
-        ck("upstream's holder slides the slot travel too", v < 0.5, f"{v:.1f} mm3")
-    low = min(lo[2], bounds(hold)[0][2])
-    ck("mount at least 1.5 mm above the bed with the nozzle on it", low >= 1.5, f"{low:.2f} mm")
+    ck("carrier at least 1.5 mm above the bed with the nozzle on it", lo[2] >= 1.5, f"{lo[2]:.2f} mm")
+    ck("cartridge nozzle plate 1.0-1.5 mm above the hotend nozzle tip", 1.0 <= noz[2] <= 1.5, f"{noz[2]:.2f} mm")
     lift = max(overlap(car, cart.translate([0, 0, h])) for h in np.arange(0.0, 60.1, 2.0))
     ck("cartridge lifts straight out of the holder past the carrier", lift < 0.5, f"{lift:.1f} mm3")
     x1 = X_HOLD_M - 1.01
@@ -1228,15 +1149,14 @@ def main(argv=None):
     ck("case sits on the cradle's pegs, clear of the rest of the cradle and the clamp", v < 0.5, f"{v:.2f} mm3")
     v = max(overlap(case.translate([0, -s, 0]), cradle) for s in np.arange(0.0, PEG_H + 1.01, 0.5))
     ck("case goes onto its pegs straight from the front", v < 0.5, f"{v:.2f} mm3")
-    if base_u is not None:
-        lo, hi = bounds(base_u)
-        ck("upstream MB_Base STL is the expected part", np.allclose(hi - lo, [60.23, 89.15, 13.43], atol=0.05),
-           f"{(hi - lo).round(2)}")
-        base, pegs = case_frame(base_u), case_pegs()
-        v, gap = overlap(base, pegs), pegs.min_gap(base, 2.0)
-        ck("pegs fit the nut pockets of upstream's MB_Base.stl (>= 0.1 mm clearance)", v < 0.5 and gap >= 0.1,
-           f"{v:.2f} mm3, {gap:.2f} mm")
-        ck("MB_Base.stl sits flat against the posts", overlap(base, cradle) < 0.5, f"{overlap(base, cradle):.2f} mm3")
+    lo, hi = bounds(base_u)
+    ck("upstream MB_Base STL is the expected part", np.allclose(hi - lo, [60.23, 89.15, 13.43], atol=0.05),
+       f"{(hi - lo).round(2)}")
+    base, pegs = case_frame(base_u), case_pegs()
+    v, gap = overlap(base, pegs), pegs.min_gap(base, 2.0)
+    ck("pegs fit the nut pockets of upstream's MB_Base.stl (>= 0.1 mm clearance)", v < 0.5 and gap >= 0.1,
+       f"{v:.2f} mm3, {gap:.2f} mm")
+    ck("MB_Base.stl sits flat against the posts", overlap(base, cradle) < 0.5, f"{overlap(base, cradle):.2f} mm3")
     tip = MB_SCREW_L - CASE_STANDOFF_Z - MB_PCB_T          # screw tip, behind the case's back face
     grip = min(tip, CRADLE_T) - (CRADLE_T - INSERT_L)      # thread in the insert, pressed flush with the back
     ck(f"M3 x {MB_SCREW_L:.0f} board screws use the inserts' whole thread and end within 0.5 mm of the cradle's back",
@@ -1263,14 +1183,22 @@ def main(argv=None):
                                                                                                     lay["carrier"]]
     if "bracket" in lay:
         toolhead += [lay["bracket"]] + list(lay["daughter"].values()) + ffc_path(lay)[0]
-    # One wiper arm per holder: upstream's puts the cartridge UP_X_C - X_C further along X than ours.
+    # One wiper arm per holder: upstream's puts the cartridge UP_X_C - X_C further along X than the dropped holder of
+    # ours, which wiper_arm was laid out for. Both are kept until it's confirmed which one is on Brett's printer. The
+    # toolhead carries upstream's holder either way, so wiper_arm's results with it are notes, not checks.
+    hold_p, cart_p = place(lay, up_u), place(lay, cart_u)
+    moving = union(toolhead + [hold_p, cart_p])
+    snout = snout_at_xmax(lay, UP_X_C)
+    a0, a1 = noz[0] - NOZZLE_ARRAY_L / 2, noz[0] + NOZZLE_ARRAY_L / 2
     wipers = {}
-    for n, who, x_c, holder in (("wiper_arm", "our holder", X_C, hold_u),
-                                ("wiper_arm_upstream_holder", "upstream's holder", UP_X_C, up_u)):
-        print(f"  ..  {n}.stl, for {who}")
-        snout, zone = snout_at_xmax(lay, x_c), wipe_zone(lay, x_c)
+    for n, x_c, designed in (("wiper_arm", X_C, False), ("wiper_arm_upstream_holder", UP_X_C, True)):
+        print(f"  ..  {n}.stl, " + ("for upstream's holder" if designed else
+                                    "laid out for the dropped holder; notes for it with upstream's holder"))
+        zone = wipe_zone(lay, x_c)
         arm, spg = wiper_arm(zone), sponge(zone)
         wipers[n] = (arm, spg)
+        note = ck if designed else (lambda name, ok, detail="": print(
+            f"  ..  {'ok  ' if ok else 'NOTE'} {name}{': ' + detail if detail else ''}"))
         lo, hi = bounds(arm)
         ck(f"{n} is one solid", len(arm.decompose()) == 1,
            f"{(hi - lo).round(1)} mm, {arm.volume() / 1000:.1f} cm3 (~{arm.volume() / 1000 * PETG * 0.6:.0f} g printed)")
@@ -1289,45 +1217,37 @@ def main(argv=None):
             ck(f"{n} {s:+.0f} mm on its slots: still clear", v < 0.5, f"{v:.2f} mm3")
         ck("hex key reaches both clamp screws with the arm on", overlap(reach, arm) < 0.5,
            f"{overlap(reach, arm):.1f} mm3 in the way")
-        if holder is None:
-            print(f"  ..  {who} not in .cache: toolhead sweep skipped (run with --fetch-upstream)")
-        else:
-            hold_p, cart_p = place(lay, holder), place(lay, cartridge_u(x_c))
-            moving = union(toolhead + [hold_p, cart_p])
-            fixed = union([clamp, cradle, case, arm])
-            sweep = [(d, overlap(fixed, moving.translate([-d, 0, 0])))
-                     for d in np.arange(X_WIPE - X_LIMIT, 150.1, 2.5)]
-            d, v = max(sweep, key=lambda s: s[1])
-            ck(f"toolhead with {who} clears the gantry-end parts from X {X_WIPE - 150:.0f} to the {X_LIMIT:.0f} stop",
-               v < 0.5, f"worst {v:.1f} mm3 at X {X_WIPE - d:.1f}")
-            for e in (-ARM_SLOT, ARM_SLOT):   # gantry off its modelled height; the arm's slots put the sponge back
-                shifted = union([clamp, cradle, case]).translate([0, 0, e]) + arm
-                v = max(overlap(shifted, moving.translate([-d, 0, 0])) for d, _ in sweep)
-                ck(f"gantry {e:+.0f} mm off its modelled height, arm reset: toolhead still clear", v < 0.5,
-                   f"{v:.1f} mm3")
-            wipe = [(d, v) for d, v in sweep if d >= 0]
-            brush = max(overlap(spg, hold_p.translate([-d, 0, 0])) for d, _ in wipe)
-            ck(f"{who} clears the sponge on the way in to X {X_WIPE:.0f} (only the cartridge touches it)",
-               brush < 0.5, f"{brush:.1f} mm3")
-            past = max(overlap(spg, hold_p.translate([-d, 0, 0])) for d, _ in sweep if d < 0)
-            if past > 0.5:
-                print(f"  ..  past X {X_WIPE:.0f} the holder's underside drags on the sponge ({past:.0f} mm3): don't "
-                      f"park the toolhead between {X_WIPE:.0f} and {X_LIMIT:.0f}")
-        noz = place_point(lay, nozzle_u(x_c))
-        a0, a1 = noz[0] - NOZZLE_ARRAY_L / 2, noz[0] + NOZZLE_ARRAY_L / 2
+        fixed = union([clamp, cradle, case, arm])
+        sweep = [(d, overlap(fixed, moving.translate([-d, 0, 0])))
+                 for d in np.arange(X_WIPE - X_LIMIT, 150.1, 2.5)]
+        d, v = max(sweep, key=lambda s: s[1])
+        note(f"toolhead with upstream's holder clears the gantry-end parts from X {X_WIPE - 150:.0f} to the "
+             f"{X_LIMIT:.0f} stop", v < 0.5, f"worst {v:.1f} mm3 at X {X_WIPE - d:.1f}")
+        for e in (-ARM_SLOT, ARM_SLOT):   # gantry off its modelled height; the arm's slots put the sponge back
+            shifted = union([clamp, cradle, case]).translate([0, 0, e]) + arm
+            v = max(overlap(shifted, moving.translate([-d, 0, 0])) for d, _ in sweep)
+            note(f"gantry {e:+.0f} mm off its modelled height, arm reset: toolhead still clear", v < 0.5,
+                 f"{v:.1f} mm3")
+        wipe = [(d, v) for d, v in sweep if d >= 0]
+        brush = max(overlap(spg, hold_p.translate([-d, 0, 0])) for d, _ in wipe)
+        note(f"upstream's holder clears the sponge on the way in to X {X_WIPE:.0f} (only the cartridge touches it)",
+             brush < 0.5, f"{brush:.1f} mm3")
+        past = max(overlap(spg, hold_p.translate([-d, 0, 0])) for d, _ in sweep if d < 0)
+        if past > 0.5:
+            print(f"  ..  past X {X_WIPE:.0f} the holder's underside drags on the sponge ({past:.0f} mm3): don't "
+                  f"park the toolhead between {X_WIPE:.0f} and {X_LIMIT:.0f}")
         (bx0, by0, _), (bx1, by1, _) = bounds(spg)
         squeeze = WIPE_TOP_Z - NOZZLE_PLATE_Z
-        ck("sponge covers the nozzle columns at the wipe position, squeezed 0.3-1.5 mm",
-           bx0 <= a0 and a1 <= bx1 and by0 + 3 <= noz[1] <= by1 - 3 and 0.3 <= squeeze <= 1.5,
-           f"{squeeze:.2f} mm, {a0 - bx0:.1f} mm spare past the columns' left end")
+        note("sponge covers the nozzle columns at the wipe position, squeezed 0.3-1.5 mm",
+             bx0 <= a0 and a1 <= bx1 and by0 + 3 <= noz[1] <= by1 - 3 and 0.3 <= squeeze <= 1.5,
+             f"{squeeze:.2f} mm, {a0 - bx0:.1f} mm spare past the columns' left end")
         first, snout_first = X_WIPE - (a1 - bx0), X_WIPE - (snout[1] - bx0)
-        ck("nozzles reach the sponge only beyond the print area", first > BED_X,
-           f"from nozzle X {first:.1f} (print area ends at {BED_X:.0f}); the snout's far end brushes it from X "
-           f"{snout_first:.1f}")
+        note("nozzles reach the sponge only beyond the print area", first > BED_X,
+             f"from nozzle X {first:.1f} (print area ends at {BED_X:.0f}); the snout's far end brushes it from X "
+             f"{snout_first:.1f}")
         print(f"  ..  sponge at X {bx0:+.1f}..{bx1:+.1f}, Y {by0:+.1f}..{by1:+.1f} from the hotend nozzle at X "
               f"{X_WIPE:.0f}")
-    arm, spg = wipers["wiper_arm"]
-    hold_p, cart_p = place(lay, hold_u), place(lay, cart_u)
+    arm, spg = wipers["wiper_arm_upstream_holder"]
     ck("cup rim at least 1 mm below the cartridge nozzle plate", NOZZLE_PLATE_Z - CUP_RIM_Z >= 1.0,
        f"{NOZZLE_PLATE_Z - CUP_RIM_Z:.2f} mm, so the arm can sit up to {NOZZLE_PLATE_Z - CUP_RIM_Z:.2f} mm too high "
        f"before the rim meets the snout")
@@ -1352,15 +1272,12 @@ def main(argv=None):
 
     outputs = {
         lay["stl"]: to_bed(rot(lay["carrier"], rx=180)),        # upside down, deck on the bed
-        "polydye_holder.stl": to_bed(hold_u),
-        "pogo_shims.stl": to_bed(pogo_shims()),
         "height_gauges.stl": to_bed(height_gauges()),
         "fit_holder_interface.stl": to_bed(rot(coupon_interface(), rx=90)),
-        "fit_holder_ring.stl": to_bed(coupon_holder_ring()),
         "fit_motor_side.stl": to_bed(rot(coupon_motor_side(lay["carrier"]), ry=90)),
         "gantry_clamp.stl": to_bed(rot(clamp, ry=90)),          # standing on its right end
         "mb_cradle.stl": to_bed(rot(cradle, rx=-90)),           # lying on its back
-        "wiper_arm.stl": to_bed(arm),                           # standing on its foot
+        "wiper_arm.stl": to_bed(wipers["wiper_arm"][0]),        # standing on its foot
         "wiper_arm_upstream_holder.stl": to_bed(wipers["wiper_arm_upstream_holder"][0]),
         "fit_gantry_clamp.stl": to_bed(rot(coupon_gantry_clamp(clamp), ry=90)),
         "daughter_bracket.stl": to_bed(lay["bracket"]),                              # flat, tray down
@@ -1391,17 +1308,16 @@ def main(argv=None):
         extra = [(lay["bracket"], orange, 1.0), (dbp["daughter board"], green, 1.0)]
         extra += [(m, dark, 0.8) for n, m in dbp.items() if n != "daughter board"]
         extra += [(m, yellow, 0.9) for m in ffc_path(lay)[0]]
-        render(ref + extra + [(lay["carrier"], orange, 1.0), (place(lay, hold_u), blue, 1.0),
-                              (place(lay, cart_u), dark, 0.9)],
+        render(ref + extra + [(lay["carrier"], orange, 1.0), (hold, blue, 1.0), (cart, dark, 0.9)],
                os.path.join(img, f"assembly_{lay['key']}.png"), views,
-               f"{lay['title']}: carrier (orange), our holder (blue), cartridge (dark), daughter board (green) on its "
-               f"tray over the motor, FFC (yellow) on the Sprite (grey: nominal envelope)")
+               f"{lay['title']}: carrier (orange), upstream's Cartridge Holder (blue), cartridge (dark), daughter "
+               f"board (green) on its tray over the motor, FFC (yellow) on the Sprite (grey: nominal envelope)")
         crop = box(-25, 60, -65, 25, 35, 115)
         near = [(env[n] ^ crop, colours.get(n, grey), 0.45) for n in
                 ("motor (front part)", "Sprite body", "filament inlet", "filament (straight up)", "filament lever",
                  "BLTouch", "Zero-Y bracket")]
-        near += [(m ^ crop, c, a) for m, c, a in ((lay["carrier"], orange, 0.5), (place(lay, hold_u), blue, 0.6),
-                                                  (place(lay, cart_u), dark, 0.4), (place(lay, board), green, 0.6))]
+        near += [(m ^ crop, c, a) for m, c, a in ((lay["carrier"], orange, 0.5), (hold, blue, 0.6),
+                                                  (cart, dark, 0.4), (place(lay, board), green, 0.6))]
         near += [(lay["bracket"], orange, 1.0), (dbp["daughter board"], green, 1.0)]
         near += [(m, dark, 0.6) for n, m in dbp.items() if n != "daughter board"]
         near += [(screw_heads(), dark, 1.0)] + [(m, yellow, 1.0) for m in ffc_path(lay)[0]]
@@ -1409,9 +1325,6 @@ def main(argv=None):
                [("front-right", 25, -55), ("front", 0, -90), ("top", 90, -90)],
                f"Daughter board (green) flat on its tray (orange) over the Sprite's motor, turned {DB_ROT:.0f} "
                f"degrees so J1 faces the holder; the kit FFC (yellow) arches from the interface board into J1")
-        render([(hold_u, blue, 1.0), (cart_u, dark, 0.3), (board, green, 1.0)],
-               os.path.join(img, "holder.png"), [("front-left", 25, -125), ("back-right", 25, 55), ("top", 90, -90)],
-               "Our holder (frame U) with the cartridge model (dark) and the interface board (green)")
         sh = [-60.0, 0, 0]   # toolhead drawn 60 mm left of the wipe position so the wiper shows
         ref = [(m.translate(sh), grey, 0.18) for n, m in env.items() if n not in hidden]
         ref += [(m, grey, 0.3) for n, m in genv.items() if n not in ("X beam and rail", "right Z upright")]
@@ -1421,13 +1334,8 @@ def main(argv=None):
                       (cart_p.translate(sh), dark, 0.9), (clamp, orange, 1.0), (cradle, (0.95, 0.7, 0.2), 1.0),
                       (case, white, 0.6), (arm, orange, 1.0), (spg, yellow, 1.0)],
                os.path.join(img, "assembly_gantry_end.png"), [("front-right", 18, -60), ("front", 0, -90), ("top", 90, -90)],
-               "Right gantry end: clamp, cradle and wiper arm (orange), upstream's case (white), sponge (yellow); "
-               "toolhead 60 mm left of X 245 (at X 245 the snout sits on the sponge)")
-        if up_u is not None:
-            render([(up_u, grey, 1.0), (cartridge_u(UP_X_C), dark, 0.3),
-                    (hold_u.translate([70, 0, 0]), blue, 1.0), (cart_u.translate([70, 0, 0]), dark, 0.3)],
-                   os.path.join(HERE, ".cache", "holder_compare.png"), [("front-left", 25, -125), ("top", 90, -90)],
-                   "Upstream holder (grey, left) vs ours (blue, right), same frame and cartridge model")
+               "Right gantry end: clamp, cradle and wiper arm for upstream's holder (orange), upstream's case (white), "
+               "sponge (yellow); toolhead 60 mm left of X 245 (at X 245 the snout sits on the sponge)")
     return 1 if ck.failed else 0
 
 

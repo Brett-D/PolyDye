@@ -25,5 +25,5 @@ __pycache__/
 Thumbs.db
 .DS_Store
 
-# Mount build: upstream PolyDye STL (no licence, never committed) and local renders of it
+# Mount build: upstream PolyDye STLs the generator downloads for its checks (they're in Brett-D/PolyDye's STL/)
 hardware/mount/.cache/

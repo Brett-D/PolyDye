@@ -5,18 +5,19 @@ This folder holds the parts for the configuration we chose, **right side on the 
 - **More detail:** [`../README.md`](../README.md) has the print settings, hardware list and assembly steps.
 - **Measurements:** [`MEASURE.md`](MEASURE.md) has the measurements, how they were taken, and Brett's results.
 
-Decided 2026-11-15, after Brett measured the printer. Status: **printed and used on Brett's printer for the November 2026 ink tests**; the fit issues found are in [`../README.md`](../README.md) (status).
+Decided 2026-11-15, after Brett measured the printer. Status: **in use on Brett's printer since November 2026, with upstream's first-version `Cartridge Holder.stl`, which the carrier needs**. A holder of our own was tried and dropped; the fit issues found are in [`../README.md`](../README.md) (status).
 
 ## The decision
 
 | | |
 |---|---|
 | Printer | Ender 3 V2, Sprite Pro extruder, BLTouch on Brett's Zero-Y bracket, Klipper |
+| Cartridge holder | Upstream's [`STL/Hotend/Cartridge Holder.stl`](https://github.com/Brett-D/PolyDye/blob/main/STL/Hotend/Cartridge%20Holder.stl) (first version), required |
 | Cartridge position | Right of the Sprite, just past the BLTouch, nozzle columns running left to right |
 | **Ink pass axis** | **Y** (the bed moves under the cartridge, as in stock PolyDye) |
-| Cartridge offset from the hotend nozzle | X +58.6, Y −8.7 mm (calibrate before use) |
+| Cartridge offset from the hotend nozzle | X +61.1, Y −8.7 mm (calibrate before use) |
 | BLTouch | **Unchanged:** same bracket, `[bltouch]` offsets (+35, 0), Z offset and bed mesh |
-| Area the cartridge can ink | X 59–229, Y 0–199: 71 % of the 229 × 208 print area. Plain printing still uses all of it. |
+| Area the cartridge can ink | X 61–229, Y 0–199: 70 % of the 229 × 208 print area. Plain printing still uses all of it. |
 | Carrier | Screws to the motor's four tapped side holes (S1, S2, S5, S6) and bridges over the Zero-Y bracket |
 | Main board | Upstream's printed case, standing upright on the right end of the X gantry |
 | Cartridge wipe | Damp sponge on the right gantry end. Go to X 245, stroke to about 225 and back; never past 250 |
@@ -31,7 +32,7 @@ Before this one we designed and checked four other layouts, using the printer's 
 - **Right side on the Zero-Y screws**, ink passes along X (60 %) or Y (68 %): the BLTouch had to move to the stock front-left bracket and could no longer probe the back 40 mm of the bed.
 - **Right side on six screws, BLTouch in the middle** (Brett's first pick, 66 %): the BLTouch moved and needed new offsets and spacers, and lost the back 30 mm.
 
-Their STLs, renders and generator code were removed; they're in the git history up to commit `c760f3f`. `fit_holder_interface` was cut from the front carrier until then; it now comes from this carrier's holder plate (the same slots and nut tunnels).
+Their STLs, renders and generator code were removed; they're in the git history up to commit `c760f3f`. `fit_holder_interface` was cut from the front carrier until then; it now comes from this carrier's holder plate (the same slots and nut tunnels). The percentages here are from that comparison, made with a holder of ours (later dropped) that put the cartridge 2.5 mm further left than upstream's.
 
 ## What we found
 
@@ -73,11 +74,11 @@ Brett asked whether the daughter board fits in this design and whether it would 
 
 | Placement | Result |
 |---|---|
-| On the holder's front face (Brett's first idea) | Rejected. The front face is 56 mm long; the board is 30 × 38 mm. Wherever it goes, it covers the front snap tongue (needed to release the cartridge) or one of the two access holes for the holder bolts. The FFC would need folds. Our holder's old "front ribs" for it were never checked, and the board would have hung below the holder on them; they are removed. |
+| On the holder's front face (Brett's first idea) | Rejected. The board is 30 × 38 mm; the holder's front face has no room for it without covering what the holder needs there, and the FFC would need folds. |
 | Upright on a stand on the deck | Built, then rejected by Brett: too tall (about 110 mm above the nozzle tip) and in the filament's way. |
 | Flat over the Sprite's top, square to it | Rejected by Brett: it would cover the filament inlet. |
 | Tilted 40° over the motor (Brett's photo) | Built, then rejected by Brett: he wanted it flat. Its FFC also needed a Z-fold. |
-| Upstream's spot, on the holder's end | Works only with the holder 9 mm further right: inkable X 68–229, about 67 % instead of 71 %. |
+| Upstream's spot, on the holder's end | Works only with the holder 9 mm further right: inkable X 70–229, about 66 % instead of 70 %. |
 | **Flat over the motor, turned 45° (Brett's photo)** | **Chosen.** |
 
 **The chosen mount:**
@@ -89,8 +90,8 @@ Brett asked whether the daughter board fits in this design and whether it would 
   - The lever swings left, behind the board.
   - The board's parts are about 78 mm above the nozzle tip, the ribbon socket's top about 89 mm.
   - The BLTouch is under the deck, untouched.
-- **FFC:** Brett's kit cable (60 mm, contacts on opposite sides) reaches at any holder height; the route needs 36 mm (41 mm at the bottom of the slots).
-  - **Route:** straight up out of the interface board, an arch over the deck, then straight into J1, twisting 45° on the way. No folds. The spare length is in the arch, whose top is about 94 mm above the nozzle tip.
+- **FFC:** Brett's kit cable (60 mm, contacts on opposite sides) reaches at any holder height; the route needs 37 mm (42 mm at the bottom of the slots).
+  - **Route:** straight up out of the interface board, an arch over the deck, then straight into J1, twisting 45° on the way. No folds. The spare length is in the arch, whose top is about 93 mm above the nozzle tip.
   - **Same pins as upstream:** a 90° bend and a 45° twist match the turned board, so the contact side and pin order are unchanged.
   - **Cartridge:** with the arch kept over the deck, the cartridge lifts out past it (0.55 mm away at the connector).
 - **Cartridge and holder:** the tray and board clear the holder over its whole slot travel and the cartridge's lift.
@@ -108,7 +109,7 @@ Brett asked whether the daughter board fits in this design and whether it would 
 
 **What the comparison showed:**
 1. **The BLTouch doesn't change.** No new offsets, no re-calibration, no spacers, and the probe still meshes the whole print area. The first pick lost the back 30 mm.
-2. **The most inkable area:** 71 %, more than any other layout. The cartridge sits 4 mm closer to the nozzle in X than in the first pick and 11.5 mm further back in Y.
+2. **The most inkable area:** 71 % in the comparison (70 % with upstream's holder), more than any other layout. The cartridge sits 4 mm closer to the nozzle in X than in the first pick and 11.5 mm further back in Y.
 3. **An exact hole pattern.** The four motor holes come from Creality's drawing (±0.1 mm), so the carrier's holes line up. The first pick relied on six screws read off a photo.
 4. **Y passes, like stock PolyDye.** The firmware and the sweep pattern don't change axis.
 5. **The heatsink keeps its air:** the carrier stays in front of the fins (16 mm open beside them, as today).
@@ -121,36 +122,32 @@ Brett asked whether the daughter board fits in this design and whether it would 
   - The holder's back plate sits 1.5 mm in front of the wiper arm's post.
   - The carrier clears Brett's actual bracket by 1.6 mm (checked against his STL).
 
-## The holder: ours, with upstream's as the fallback
+## The holder: upstream's
 
-Both holders bolt to the same slots and put the cartridge at the same height.
+Upstream's first-version `Cartridge Holder.stl` is required. It's in [Brett-D/PolyDye](https://github.com/Brett-D/PolyDye/blob/main/STL/Hotend/Cartridge%20Holder.stl) as upstream published it, and it bolts to the carrier's holder plate. The cartridge goes in at about 45° with its contacts against the top pogo pins, then rotates down onto the rest; spring tabs hold its rim. Its underside is about 0.35 mm below the cartridge's nozzle plate (from our cartridge model), 0.9 mm above the hotend nozzle tip.
 
-| | Ours (`polydye_holder.stl`) | Upstream's `Cartridge Holder.stl` |
-|---|---|---|
-| Retention | Snap tongues over the rim, and the pogo force pushes the cartridge against a stop wall (a fixed datum) | Spring tabs squeeze the sides of the rim |
-| Underside | 1 mm **above** the cartridge's nozzle plate | about 0.35 mm **below** it (from our cartridge model) |
-| Track record | Printed in November 2026: hard to load, the cartridge snags on the pogo pins | Used by PolyDye builders |
+A holder of our own (snap tongues over the rim, a straight board channel) was printed in November 2026 and dropped: the cartridge snagged on the pogo pins as it slid down. It wasn't used for the ink tests. Its STL, fit coupon, pogo shims and height gauge were removed. The carrier's holder plate, its place on the toolhead and the daughter board's tray were laid out while it was being designed; they are proven with upstream's holder and stay as they are.
 
-Ours turned out hard to load (the cartridge snags on the pogo pins), so upstream's holder is the better choice for now; it isn't redistributed here, so print it from upstream. Upstream's holder puts the cartridge 2.5 mm further right, so switching to it changes four things:
-- **Wiper:** print [`../stl/wiper_arm_upstream_holder.stl`](../stl/wiper_arm_upstream_holder.stl) instead of `wiper_arm.stl`. It's the same arm with the cup 2.5 mm further right. With the wrong arm, the nozzles would reach the sponge inside the print area.
-- **Offset:** the cartridge offset becomes about X +61.1. Recalibrate it.
-- **Ink area:** the inkable area shrinks to X 61–229.
-- **Parking:** its underside is lower than ours. Between X 245 and 250 it drags on the sponge, so don't park the toolhead there.
+The pogo contact has been intermittent with upstream's first-version holder. Upstream's V2 ("better pogo contact") hasn't been tried.
+
+**Wiper arm:** [`../stl/wiper_arm_upstream_holder.stl`](../stl/wiper_arm_upstream_holder.stl) is the one designed for upstream's holder. [`wiper_arm.stl`](wiper_arm.stl) here was laid out for the dropped holder, with the cup 2.5 mm further left; with upstream's holder, the nozzles reach its sponge from nozzle X 228.8, just inside the 229 print area. Both are kept until it's confirmed which one is on Brett's printer. To tell a printed arm apart, see ["which wiper arm"](../README.md#which-wiper-arm): from the cup's far end to the post's face on that side is 10.5 mm on `wiper_arm` and 8.0 mm on `wiper_arm_upstream_holder`.
+
+**Parking:** between X 245 and 250, the holder's underside drags on the sponge, so don't park the toolhead there.
 
 ## Checks and reviews
 
-**Checks:** the script runs 116 checks, and the build fails if any of them fails. They cover:
+**Checks:** the script runs 96 checks, and the build fails if any of them fails. They cover:
 - collisions with the toolhead model, including the BLTouch, its ears, the Zero-Y bracket, the heatsink gap, the hotend cables, the X rail and the X carriage plate;
 - Brett's own bracket STL, if it's in `.cache/`;
 - the deck over the BLTouch keeping at least 100 mm² of section;
 - the daughter board sliding into its tray with clearance and the gate screw keeping it in; the board, tray and plugs clear of the Sprite's top (motor, filament inlet, lever) and 4 mm from the filament; the kit's 60 mm FFC reaching J1 over the whole slot travel, its arch clear of everything, including the cartridge lifting out;
-- the holder sliding its full height slots, with the interface board, its FPC connector and cable room;
+- upstream's holder sliding its full height slots, with the interface board, its FPC connector and cable room;
 - the cartridge lifting straight out of the holder;
 - every fit coupon printing as one piece;
 - the gantry-end parts at both ends of their adjustment slots;
-- the case on the cradle's pegs (against upstream's `MB_Base.stl` too, when fetched), the case screws' length, the plastic round each insert, and the cable-tie tunnels clear of the case;
-- the whole toolhead swept from X 95 to the 250 stop, also with the gantry ±4 mm off its measured height;
-- the sponge's position and squeeze, for each holder with its own wiper arm;
+- the case on the cradle's pegs (against upstream's `MB_Base.stl` too), the case screws' length, the plastic round each insert, and the cable-tie tunnels clear of the case;
+- the whole toolhead, with upstream's holder, swept from X 95 to the 250 stop, also with the gantry ±4 mm off its measured height;
+- the sponge's position and squeeze, with the wiper arm designed for upstream's holder (the other arm's results print as notes);
 - the ribbon's reach.
 
 **Problems found by review, all fixed:**
@@ -165,7 +162,7 @@ Ours turned out hard to load (the cartridge snags on the pogo pins), so upstream
 - After the measurements: the screw pads would have floated free inside their head bores (made bigger and trimmed flat at the fins), and the wiper foot's gusset grazed the holder plate (lowered).
 - The motor-hole deck ran over the interface board, so raising the holder more than 0.4 mm pushed the board into it. The deck now ends at the holder, and a new check covers the whole slot travel.
 - The motor-hole carrier's back web reached into the space the X carriage plate may take beside the Sprite. It now keeps out of it.
-- `fit_motor_side` included a loose block from the back web, and `fit_holder_ring` came out in two pieces (split by the snap-tongue windows). Both are fixed; the ring has thin bars outside its walls. Every coupon is now checked to be one piece.
+- `fit_motor_side` included a loose block from the back web. It is fixed, and every coupon is now checked to be one piece.
 - Brett noticed the daughter board had no real place. It now lies on a tray over the motor (see [above](#where-the-daughter-board-goes)), and the weak deck under it is solid.
 - An earlier upright stand for it had a lip the JST housing couldn't slide past, grooves that let one edge slip out, a board height misread from the photo (42.6 instead of 38), and screws that would bottom out. The stand is gone; the tray uses the measured board and M3×6 screws.
 - The tilted bracket after it had no clearance round the board, so its hook couldn't click, and a 55° overhang. The flat tray has 0.3 mm round the board, a check that it slides in, and prints flat without supports.
@@ -177,7 +174,6 @@ Ours turned out hard to load (the cartridge snags on the pogo pins), so upstream
 - **M12:** the heatsink fins' exact front edge. The pads near S6 are trimmed to stay in front of the estimate.
 - **The hotend cable loop** behind the BLTouch, modelled from photos. Tie it back if it bulges past the BLTouch.
 - **The X carriage plate beside the Sprite** (X +26 to +32 from the nozzle). It isn't measured; the carrier keeps out of a generous guess (Y 15 and back), so it costs nothing if the plate is smaller.
-- **M11:** the pogo pins' length. Check it with `fit_holder_ring` and the shims once a cartridge arrives.
 - **M21:** the assembled case's thickness and where J5 is on it, and the main board's thickness (it sets the case screws' length).
 - **The filament inlet's exact position** (X −0.7, Y +5 from the top photo). The tray and board keep 15 mm from the filament, so this has plenty of margin.
 - **The daughter board's connector positions,** scaled from a photo to the measured 30 × 38 mm. Check the board slides under the tray's rails, past the JST and the header, and that the gate screw goes in beside J1 without touching the JST.
@@ -187,21 +183,20 @@ Ours turned out hard to load (the cartridge snags on the pogo pins), so upstream
 
 ## Test plan
 
-1. **Print the four fit coupons** (PETG or better):
+1. **Print the three fit coupons** (PETG or better):
    - `fit_motor_side`: screw it to S1, S2, S5 and S6 with the new screws. All four should start by hand and the plate should sit flat. Check it stays clear of the Zero-Y bracket and the heatsink fins.
    - `fit_gantry_clamp`: slide it onto the end of the tensioner housing. It should be a snug fit without forcing.
-   - `fit_holder_interface`: drop in the nuts and bolt a holder on. Both bolts should line up and slide the full height of the slots.
-   - `fit_holder_ring`: the interface board should slide down its channel.
+   - `fit_holder_interface`: drop in the nuts and bolt upstream's holder on. Both bolts should line up and slide the full height of the slots.
    - `daughter_bracket` (small, print it now): the daughter board should slide in under both rails to the stop, and the gate screw's head should hold it. Screw the tray on: it should sit flat on the deck, with air between it and the motor top.
 2. **Correct and rebuild** if any coupon is off, then print the full parts.
 3. **Assemble** following [`../README.md`](../README.md#5-assemble).
 4. **Calibrate:**
-   - Set the holder height with the gauges.
+   - Set the holder height with the 0.90 mm gauge.
    - Calibrate the cartridge offset.
    - Set the wiper arm so the sponge presses 0.5–1 mm into the nozzle plate at X 245.
    - The BLTouch needs nothing.
 5. **Watch the first moves:**
-   - the holder clears bed clips: it rides only 2.2 mm above the nozzle tip;
+   - the holder clears bed clips: its underside rides only about 0.9 mm above the nozzle tip;
    - the ribbon loop stays above the holder at the wipe position;
    - the BLTouch deploys clear of the carrier, and its cable isn't pinched under the deck;
    - the FFC and the ribbon stay clear of the cartridge when you lift it out, and the filament runs free past the tray;
